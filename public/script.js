@@ -8,72 +8,97 @@ let posicioActual = {
   fila: 0,
   columna: 0
 }
+let tauler = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 0]
+]
+let moviments = 0
 
 function init() {
-
-  // Definir els valors de les variables CSS
   const refCSSRoot = document.documentElement
   refCSSRoot.style.setProperty("--mida", midaCasella + "px")
   refCSSRoot.style.setProperty("--files", numFiles)
   refCSSRoot.style.setProperty("--columnes", numColumnes)
 
-  // Obtenir referència al tauler on es col·locaran les caselles
   const refTauler = document.getElementById("tauler")
 
-  // Afegir caselles al tauler
-  for (let fila = 0; fila < numFiles; fila++) {
-    for (let columna = 0; columna < numColumnes; columna++) {
+  // CORREGIDO: i <= 8 para crear todas las piezas
+  for (let i = 0; i <= 8; i++) {
+    const refPeca = document.createElement("div")
+    refPeca.classList.add("casella")
+    refPeca.setAttribute("id", "peca-" + i)
 
-      const refCasella = document.createElement("div")
-      refCasella.classList.add("casella")
-      refCasella.addEventListener("click", () => mouFitxa(fila, columna))
-      refCasella.textContent = `${fila * numColumnes + columna}`
-      refCasella.style.left = `${columna * midaCasella}px`
-      refCasella.style.top = `${fila * midaCasella}px`
-      refTauler.appendChild(refCasella)
-      
+    if (i === 0) {
+      refPeca.classList.add("buida")
+    } else {
+      refPeca.textContent = i
+      // CORREGIDO: Ruta relativa a la carpeta 'Imagenes'
+      refPeca.style.backgroundImage = "url('../Imagenes/peca" + i + ".png')"
+      refPeca.addEventListener("click", () => intentarMoure(i))
+    }
+    refTauler.appendChild(refPeca)
+  }
+
+  document.getElementById("btnReinici").addEventListener("click", reinicia)
+  barreja()
+}
+
+function intentarMoure(valorPeca) {
+  let fPeca, cPeca, fBuit, cBuit;
+
+  for (let f = 0; f < numFiles; f++) {
+    for (let c = 0; c < numColumnes; c++) {
+      if (tauler[f][c] === valorPeca) { fPeca = f; cPeca = c; }
+      if (tauler[f][c] === 0) { fBuit = f; cBuit = c; }
     }
   }
 
-  // Crear la fitxa blava que es mourà pel tauler
-  var refFitxa = document.createElement("div")
-  refFitxa.setAttribute("id", "fitxaBlava")
+  const distancia = Math.abs(fPeca - fBuit) + Math.abs(cPeca - cBuit);
 
-  // Afegir la fitxa blava al tauler
-  refTauler.appendChild(refFitxa)
+  if (distancia === 1) {
+    tauler[fBuit][cBuit] = valorPeca;
+    tauler[fPeca][cPeca] = 0;
 
-  // Afegir event al botó de reset
-  const refReset = document.getElementById("btnReinici")
-  refReset.addEventListener("click", reinicia)
-
-  reinicia()
-}
-
-function mouFitxa(fila, columna) {
-
-  // Actualitzar les dades del joc
-  posicioActual.fila = fila
-  posicioActual.columna = columna
-
-  // Mostrar canvis a la web
-  actualitzaDOM()
+    moviments++;
+    actualitzaDOM();
+    comprovaVictoria();
+  }
 }
 
 function actualitzaDOM() {
+  for (let f = 0; f < numFiles; f++) {
+    for (let c = 0; c < numColumnes; c++) {
+      const valor = tauler[f][c]
+      const refPeca = document.getElementById("peca-" + valor)
+      
+      const posX = c * midaCasella
+      const posY = f * midaCasella
+      
+      refPeca.style.transform = "translate(" + posX + "px, " + posY + "px)"
+    }
+  }
+  document.getElementById("info").textContent = "Moviments: " + moviments
+}
 
-  // Calcular la posició en píxels a partir de la fila i columna
-  const posicioX = posicioActual.columna * midaCasella
-  const posicioY = posicioActual.fila * midaCasella
-
-  // Aplicar la transformació CSS per moure la fitxa
-  const refFitxa = document.getElementById("fitxaBlava")
-  refFitxa.style.transform = `translate(${posicioX}px, ${posicioY}px)`
-  
-  // Actualitzar informació de la posició
-  const refInfo = document.getElementById("info")
-  refInfo.textContent = `Fila: ${posicioActual.fila}, Columna: ${posicioActual.columna}`
+function barreja() {
+  for (let i = 0; i < 100; i++) {
+    const randomPeca = Math.floor(Math.random() * 8) + 1
+    intentarMoure(randomPeca)
+  }
+  moviments = 0
+  actualitzaDOM()
 }
 
 function reinicia() {
-  mouFitxa(1, 1)
+  tauler = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+  barreja()
+}
+
+function comprovaVictoria() {
+  const victoria = [1, 2, 3, 4, 5, 6, 7, 8, 0]
+  const actual = tauler.flat()
+  if (actual.every((val, index) => val === victoria[index]) && moviments > 0) {
+    document.getElementById("info").textContent = "¡Resolt en " + moviments + " moviments!"
+  }
 }
