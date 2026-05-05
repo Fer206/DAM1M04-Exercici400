@@ -45,8 +45,6 @@ h1 {
   position: absolute;
   user-select: none;
   width: var(--mida);
-
-  /* AFEGIM AIXÒ (venia de fitxaBlava) */
   transition: transform 350ms ease; 
   background-size: cover; /* Perquè la imatge ocupi tota la peça */
 }

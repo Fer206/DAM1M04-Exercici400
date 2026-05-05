@@ -23,7 +23,6 @@ function init() {
 
   const refTauler = document.getElementById("tauler")
 
-  // CORREGIDO: i <= 8 para crear todas las piezas
   for (let i = 0; i <= 8; i++) {
     const refPeca = document.createElement("div")
     refPeca.classList.add("casella")
