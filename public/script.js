@@ -27,7 +27,6 @@ function init() {
     if (i === 0) {
       refPeca.classList.add("buida")
     } else {
-      // Se utiliza la imagen de fondo para evitar solapamientos con números de texto
       refPeca.style.backgroundImage = "url('../Imagenes/peca" + i + ".png')"
       refPeca.addEventListener("click", () => intentarMoure(i))
     }
