@@ -4,10 +4,6 @@ const midaCasella = 100
 const numFiles = 3
 const numColumnes = 3
 
-let posicioActual = {
-  fila: 0,
-  columna: 0
-}
 let tauler = [
   [1, 2, 3],
   [4, 5, 6],
